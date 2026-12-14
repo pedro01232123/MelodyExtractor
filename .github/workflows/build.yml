@@ -1,0 +1,35 @@
+name: Build Melody Extractor
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:   # permite rodar manualmente pela aba Actions
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar (CMake baixa o JUCE sozinho)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Compilar (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Publicar o VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: MelodyExtractor-VST3-Windows
+          path: build/MelodyExtractor_artefacts/Release/VST3/
+          if-no-files-found: error
+
+      - name: Publicar o Standalone (para testar sem o FL Studio)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MelodyExtractor-Standalone-Windows
+          path: build/MelodyExtractor_artefacts/Release/Standalone/
+          if-no-files-found: warn
